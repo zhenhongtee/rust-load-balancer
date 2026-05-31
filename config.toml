@@ -1,0 +1,36 @@
+listen_addr = "127.0.0.1:8080"
+health_check_interval_secs = 3
+request_timeout_secs = 5
+start_demo_backends = true
+
+[[backends]]
+name = "Backend A"
+url = "http://127.0.0.1:3001"
+
+[[backends]]
+name = "Backend B"
+url = "http://127.0.0.1:3002"
+
+[[backends]]
+name = "Backend C"
+url = "http://127.0.0.1:3003"
+
+[tcp]
+listen_addr = "127.0.0.1:9090"
+connect_timeout_secs = 2
+idle_timeout_secs = 30
+max_connections = 100
+max_connections_per_backend = 50
+start_demo_backends = true
+
+[[tcp.backends]]
+name = "TCP Backend A"
+address = "127.0.0.1:4001"
+
+[[tcp.backends]]
+name = "TCP Backend B"
+address = "127.0.0.1:4002"
+
+[[tcp.backends]]
+name = "TCP Backend C"
+address = "127.0.0.1:4003"
