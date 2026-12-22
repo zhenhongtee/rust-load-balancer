@@ -1,5 +1,7 @@
 # Rust Load Balancer
 
+> **Portfolio overview with architecture diagrams:** [PORTFOLIO.md](PORTFOLIO.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Rust](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org)
 
@@ -35,7 +37,7 @@ Each TCP connection to the TCP load balancer is forwarded to the backend with th
 ### Build from Source
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/zhenhongtee/rust-load-balancer.git
 cd rust-load-balancer
 cargo build --release
 ```

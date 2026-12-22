@@ -7,7 +7,7 @@ Thank you for your interest in contributing to this project! This is a learning-
 1. **Install Rust**: Ensure you have Rust installed via [rustup](https://rustup.rs/)
 2. **Clone the repository**: 
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/zhenhongtee/rust-load-balancer.git
    cd rust-load-balancer
    ```
 3. **Run the project**:
