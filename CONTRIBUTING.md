@@ -24,8 +24,7 @@ Thank you for your interest in contributing to this project! This is a learning-
 - `src/main.rs` - Main application with HTTP and TCP load balancing logic
 - `config.toml` - Configuration file for backends and settings
 - `README.md` - Project documentation and usage guide
-- `demo.md` - Step-by-step demo script
-- `plan.md` - Project plan with goals, decisions, and milestones
+- `PORTFOLIO.md` - Architecture diagrams and design tradeoffs
 
 ## Code Style
 
