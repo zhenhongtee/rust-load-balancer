@@ -285,6 +285,10 @@ async fn proxy_request(
             break;
         };
 
+        if attempt > 1 {
+            state.metrics.retry_count.fetch_add(1, Ordering::Relaxed);
+        }
+
         tried_backends.push(backend.url.clone());
 
         match forward_to_backend(
@@ -306,7 +310,6 @@ async fn proxy_request(
                 return response;
             }
             ForwardResult::Retry => {
-                state.metrics.retry_count.fetch_add(1, Ordering::Relaxed);
                 continue;
             }
         }
