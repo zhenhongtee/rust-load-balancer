@@ -350,7 +350,7 @@ async fn forward_to_backend(
     );
 
     for (name, value) in headers.iter() {
-        if name.as_str().eq_ignore_ascii_case("host") {
+        if name.as_str().eq_ignore_ascii_case("host") || is_hop_by_hop_header(name.as_str()) {
             continue;
         }
 
@@ -1142,6 +1142,16 @@ mod tests {
             rejected_connections: Arc::new(AtomicUsize::new(0)),
             next_backend: Arc::new(AtomicUsize::new(0)),
         }
+    }
+
+    #[test]
+    fn identifies_hop_by_hop_headers() {
+        assert!(is_hop_by_hop_header("Connection"));
+        assert!(is_hop_by_hop_header("keep-alive"));
+        assert!(is_hop_by_hop_header("Transfer-Encoding"));
+        assert!(is_hop_by_hop_header("upgrade"));
+        assert!(!is_hop_by_hop_header("x-demo-backend"));
+        assert!(!is_hop_by_hop_header("content-type"));
     }
 
     #[test]
