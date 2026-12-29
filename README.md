@@ -3,9 +3,9 @@
 > **Portfolio overview with architecture diagrams:** [PORTFOLIO.md](PORTFOLIO.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Rust](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org)
 
-A high-performance HTTP and TCP load balancer implemented in Rust, featuring round-robin and least-connections routing algorithms, health checks, automatic retries, and comprehensive metrics.
+A local HTTP and TCP load balancer implemented in Rust, featuring round-robin HTTP routing, least-connections TCP routing, active health checks for HTTP backends, automatic HTTP retries on 5xx/connection errors, and HTML status and metrics pages.
 
 The HTTP demo starts:
 
@@ -31,7 +31,7 @@ Each TCP connection to the TCP load balancer is forwarded to the backend with th
 
 ### Prerequisites
 
-- Rust 1.70 or higher
+- Rust stable (verified with 1.101.0)
 - Cargo (comes with Rust)
 
 ### Build from Source
@@ -121,6 +121,24 @@ Run the automated unit tests:
 cargo test
 ```
 
+Verified 2026-12-29 (Rust 1.101.0, macOS arm64):
+
+```text
+$ cargo test
+running 15 tests
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo fmt -- --check
+(no output)
+
+$ cargo clippy -- -D warnings
+Finished `dev` profile
+```
+
+Test coverage is unit-level only (config validation, URL parsing, backend
+selection, hop-by-hop header matching); there are no end-to-end proxy, health
+check, or TCP integration tests.
+
 ## Test Health Checks
 
 The demo backends have direct test-only control URLs.
@@ -178,6 +196,11 @@ curl http://127.0.0.1:3002/demo/healthy
 
 ## Architecture
 
+HTTP requests retry across healthy backends on 5xx/connection errors. TCP
+connections are closed on backend connect failure and are not retried on
+another backend. Metrics are HTML status pages (no Prometheus endpoint or
+latency histograms).
+
 ### HTTP Load Balancer Flow
 
 ```mermaid
@@ -208,8 +231,7 @@ flowchart TD
     F -->|No| D
     F -->|Yes| G[Establish Connection]
     G --> H{Connect Timeout?}
-    H -->|Yes| I[Close and Retry]
-    I --> E
+    H -->|Yes| I[Close Client Connection]
     H -->|No| J[Proxy Bytes Bidirectional]
     J --> K{Idle Timeout?}
     K -->|Yes| L[Close Connection]

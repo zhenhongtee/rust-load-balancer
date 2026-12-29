@@ -1,10 +1,11 @@
 # Rust Load Balancer — Portfolio Overview
 
-A high-performance HTTP **and** raw TCP load balancer written in Rust with
-Tokio and Axum: round-robin and least-connections routing, active health
-checks, retry-on-failure with backend exclusion, hop-by-hop header hygiene,
-connection limits, idle timeouts, and live status/metrics pages — all driven
-by a single `config.toml` and runnable locally with zero external services.
+A compact HTTP **and** raw TCP load balancer written in Rust with
+Tokio and Axum: round-robin HTTP routing, least-connections TCP routing, active
+health checks for HTTP backends, HTTP retry-on-failure with backend exclusion,
+hop-by-hop header hygiene, TCP connection limits and idle timeouts, and live
+HTML status/metrics pages — all driven by a single `config.toml` and runnable
+locally with zero external services.
 
 ## Architecture
 
@@ -30,7 +31,7 @@ flowchart LR
     TCP --> RR
     RR --> A & B & C
     HC -.->|marks healthy/unhealthy| RR
-    HTTP & TCP --> MET
+    HTTP --> MET
 ```
 
 ## Request Path (HTTP)
@@ -80,8 +81,8 @@ flowchart TD
 |---|---|---|
 | HTTP stack | Axum + Reqwest | Idiomatic async Rust; Reqwest gives pooling/middleware for free |
 | TCP mode | Raw `tokio::io::copy_bidirectional`-style piping | No protocol parsing — works for any TCP service, TLS included |
-| Health | Active polling of `/health` | Simple and explicit; a failure-injection demo endpoint proves failover live |
-| Retries | Retry on 5xx/conn error, skip already-tried backends | Bounded by backend count; avoids retry storms on deterministic 4xx |
+| Health | Active polling of HTTP `/health` (TCP relies on connect success) | Simple and explicit; a failure-injection demo endpoint proves failover live |
+| Retries | HTTP only: retry on 5xx/conn error, skip already-tried backends | Bounded by backend count; avoids retry storms on deterministic 4xx |
 | State | `Arc<Backend>` + atomics | Lock-free health/metrics reads on the hot path |
 
 ## Current Status
@@ -91,6 +92,12 @@ retry-with-exclusion, status + metrics pages, demo backends with
 failure/recovery injection endpoints; raw TCP proxy with least-connections,
 connection limits, idle timeouts, half-open handling; TOML config with
 validation; unit tests for config/backend-selection logic.
+
+**Limitations:** HTTP request/response bodies are buffered in memory; TCP
+connections have no health check or retry on connect failure; metrics are HTML
+pages only (no Prometheus or latency histograms); tests are unit-level only
+(no end-to-end proxy/health/TCP integration tests); `Cargo.lock` is not
+tracked.
 
 **Roadmap:** consistent-hash routing, weighted backends, TLS termination
 option, latency-aware routing.
@@ -104,6 +111,21 @@ curl localhost:8080/lb/metrics   # request/retry/failure counters
 ```
 
 For the full failure/recovery walkthrough (mark Backend B unhealthy, watch `/lb/status`, then recover it), see the **Test Health Checks** and **Test Retries** sections of [README.md](README.md).
+
+Verified 2026-12-29 (Rust 1.101.0, macOS arm64):
+
+```text
+cargo test -> 15 passed; 0 failed
+cargo fmt -- --check -> clean
+cargo clippy -- -D warnings -> clean
+HTTP rotation (6 requests) -> Backend A, B, C, A, B, C (all 200)
+Mark B unhealthy -> status shows A healthy, B unhealthy, C healthy;
+  6 requests -> 3 A, 3 C (B skipped); recover B -> healthy again
+Fail B normal requests -> 6 client requests all 200 from A/C;
+  metrics: total=12 successful=12 failed=0 retries=1; B marked unhealthy
+TCP proxy -> 3 concurrent connections got Backend A/B/C greetings and echoed ping
+TCP idle timeout (isolated 1s config) -> connection closed after 1.0s
+```
 
 ## Interview Talking Points
 
