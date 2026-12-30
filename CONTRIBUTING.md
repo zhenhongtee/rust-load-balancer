@@ -21,7 +21,12 @@ Thank you for your interest in contributing to this project! This is a learning-
 
 ## Project Structure
 
-- `src/main.rs` - Main application with HTTP and TCP load balancing logic
+- `src/main.rs` - Startup wiring: config load, demo backends, TCP proxy spawn, HTTP router
+- `src/config.rs` - `config.toml` parsing and validation
+- `src/state.rs` - Shared HTTP state: backends, metrics, round-robin counter
+- `src/http.rs` - HTTP reverse proxy, health-check loop, status/metrics pages
+- `src/tcp.rs` - Raw TCP proxy: least-connections routing, connection limits, idle timeouts
+- `src/demo.rs` - Demo HTTP/TCP backends with failure-injection endpoints
 - `config.toml` - Configuration file for backends and settings
 - `README.md` - Project documentation and usage guide
 - `PORTFOLIO.md` - Architecture diagrams and design tradeoffs
@@ -35,7 +40,7 @@ Thank you for your interest in contributing to this project! This is a learning-
 
 ## Testing
 
-- Unit tests are included in `src/main.rs`
+- Unit tests live next to the code in each module (`#[cfg(test)]`)
 - Run tests with `cargo test`
 - Ensure all tests pass before submitting changes
 - Add tests for new features or bug fixes
@@ -68,7 +73,6 @@ Good areas for contribution (if you're learning):
 - Weighted routing for canary releases
 - TCP health checks
 - CLI flags for configuration
-- Module refactoring (split `main.rs` into focused modules)
 
 ## Submitting Changes
 

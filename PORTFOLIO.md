@@ -75,8 +75,6 @@ I won't pretend this is nginx. Every shortcut was deliberate:
 - Tests are unit-level only — config validation, backend selection,
   header matching. No end-to-end proxy test; I verified failover by hand
   with the demo endpoints instead, which is weaker evidence and I know it.
-- Everything lives in one `main.rs` — it works, but splitting into
-  `config`/`http`/`tcp`/`routing` modules is the obvious next step.
 
 ## Does it actually work?
 
@@ -102,6 +100,6 @@ TCP idle timeout (isolated 1s config) -> connection closed after 1.0s
 
 Consistent-hash routing, weighted backends, TLS termination, real
 metrics, TCP health checking, and any kind of load test beyond `nc` and
-curl. If I were continuing this, splitting `main.rs` into modules comes
-first — then weighted/consistent-hash routing, then deciding whether
-metrics deserve a Prometheus endpoint or stay as the HTML pages they are.
+curl. If I were continuing this, weighted/consistent-hash routing comes
+first, then deciding whether metrics deserve a Prometheus endpoint or
+stay as the HTML pages they are.
